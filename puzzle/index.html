@@ -25,7 +25,8 @@ header h1{flex:1;white-space:nowrap;margin:0;font-size:22px;line-height:1;color:
 .gem.on{background:linear-gradient(135deg,#fff9 0 26%,transparent 27%),linear-gradient(315deg,#0004 0 28%,transparent 29%),var(--c)}
 .gem.off{background:repeating-linear-gradient(45deg,#0006 0 4px,#0002 4px 8px)}
 .gem.new{animation:pop .6s}
-#board{position:relative;width:min(100%,calc(100dvh - 250px));aspect-ratio:1;background:var(--ink);border:5px solid var(--gold);border-radius:18px;direction:ltr;touch-action:none;overflow:hidden;flex:none}
+.tip{background:var(--gold);color:var(--ink);font-weight:700;font-size:15px;line-height:1.2;border-radius:12px;padding:6px 12px;text-align:center}.how .key{color:var(--gold);font-weight:700}
+#board{position:relative;width:min(100%,calc(100dvh - 288px));aspect-ratio:1;background:var(--ink);border:5px solid var(--gold);border-radius:18px;direction:ltr;touch-action:none;overflow:hidden;flex:none}
 .t{position:absolute;left:0;top:0;width:25%;height:25%;padding:2px;transition:transform .22s ease-out,padding .15s;will-change:transform}
 .t i{display:block;width:100%;height:100%;background-size:200% 200%;border-radius:4px;pointer-events:none}
 .t.q0 i{border-top-left-radius:16px}.t.q1 i{border-top-right-radius:16px}.t.q2 i{border-bottom-left-radius:16px}.t.q3 i{border-bottom-right-radius:16px}
@@ -77,6 +78,7 @@ header .ico{width:44px;height:44px;border-radius:50%;background:var(--paper);col
 <div id="app">
   <header><h1>פזל-מיצוורס</h1><span class="pill" id="cnt">0/12</span><span class="pill" id="clk">0:00</span><button id="hb" aria-label="עזרה">?</button><button class="ico exit" aria-label="יציאה למסך הראשי"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></button></header>
   <div class="gems" id="gems"></div>
+  <div class="tip">לא כל תמונה אפשר להשלים עכשיו,<br>אבל תמיד יש אחת שכן!</div>
   <div id="board"><div id="pop"></div></div>
   <div id="msg"></div>
   <button class="btn" id="hint">רמז</button>
@@ -85,7 +87,7 @@ header .ico{width:44px;height:44px;border-radius:50%;background:var(--paper);col
     <img class="logo" src="img/logo.webp" alt="Puzzle Mitzvaverse"><h2>פזל-מיצוורס</h2>
     <ol class="how">
       <li>כל תמונה נחתכה ל-4 קלפים. גוררים קלף על קלף כדי להחליף ביניהם.</li>
-      <li>בכל רגע יש רק תמונה אחת שכל הקלפים שלה על הלוח. מצאו והרכיבו אותה.</li>
+      <li class="key">שימו לב: לא את כל התמונות אפשר להשלים עכשיו, כי לחלק מהן חסרים קלפים. אבל תמיד יש אחת שכן! מצאו אותה.</li>
       <li>כל שתי תמונות: שאלה מהתנ״ך של נוה, <span style="white-space:nowrap">ה-MCU</span>. תשובה נכונה שווה אבן אינסוף.</li>
       <li>12 תמונות, 6 אבנים, כמה שיותר מהר.</li>
     </ol>
@@ -99,7 +101,8 @@ header .ico{width:44px;height:44px;border-radius:50%;background:var(--paper);col
     <h2>איך משחקים?</h2>
     <ol class="how">
       <li>גוררים קלף על קלף כדי להחליף ביניהם. אפשר גם לגעת בקלף אחד ואז בשני.</li>
-      <li>בכל רגע יש רק תמונה אחת שכל 4 הקלפים שלה על הלוח. הפינה המעוגלת מראה איפה כל קלף יושב.</li>
+      <li class="key">לא את כל התמונות אפשר להשלים עכשיו, כי לחלק מהן חסרים קלפים. אבל תמיד יש אחת שכל 4 הקלפים שלה על הלוח!</li>
+      <li>הפינה המעוגלת מראה איפה כל קלף יושב בתמונה.</li>
       <li>כל שתי תמונות: שאלה. תשובה נכונה שווה אבן ורמז חינם, וטעות מוסיפה 20 שניות.</li>
       <li>נתקעתם? לוחצים על רמז. בלי אבנים הוא עולה 15 שניות.</li>
       <li>מסיימים אחרי 12 תמונות. השעון עוצר כשהמסך הזה פתוח.</li>
