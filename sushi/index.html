@@ -296,7 +296,7 @@ function finish(won){S.on=false;const i=won?6:S.leg,km=kmAt(S.p),bonus=won?Math.
  $('line').textContent=won?'"הגעתי לטוקיו! ומה נשאר במסעדה? רק סושי פטריות."':LEGS[i].line;$('pts').textContent=`${pts} מתוך 100`;
  $('sub').textContent=(won?`כולל ${bonus} נקודות בונוס על הדלק שנשאר.`:`טסת ${km.toLocaleString()} ק"מ. נשארו ${(11700-km).toLocaleString()} לטוקיו.`)+(pts>old?' שיא חדש!':` השיא שלך: ${old}.`);
  tell('score',{game:'sushi',pts});S.res={won,i,pts};show('end')}
-$('go').onclick=()=>{name=$('name').value.trim();begin()};$('again').onclick=begin;
+$('go').onclick=()=>{const v=$('name').value.trim();if(!v){$('name').value='';$('name').placeholder='קודם כותבים שם :)';$('name').focus();return}name=v;begin()};$('again').onclick=begin;
 $('name').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 $('mute').onclick=()=>{muted=!muted;if(out)out.gain.value=muted?0:.8;$('mon').setAttribute('visibility',muted?'hidden':'visible');$('moff').setAttribute('visibility',muted?'visible':'hidden')};
 $('how2').innerHTML=$('how').innerHTML;

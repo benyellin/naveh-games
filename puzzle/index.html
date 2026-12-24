@@ -287,9 +287,9 @@ let arm=false;const rst=()=>{arm=false;$('rs').textContent='התחלה מחדש'
 $('hb').onclick=()=>{if(busy)return;busy=true;rst();show('help')};
 $('hc').onclick=()=>{busy=false;show('')};
 $('rs').onclick=()=>{if(!arm){arm=true;$('rs').textContent='בטוח? המשחק יימחק';return}rst();S=null;try{localStorage.removeItem('puzmitz4')}catch(e){}$('cont').hidden=true;show('start')};
-$('go').onclick=()=>begin($('name').value.trim());
+$('go').onclick=()=>{const v=$('name').value.trim();if(!v){$('name').value='';$('name').placeholder='קודם כותבים שם :)';$('name').focus();return}begin(v)};
 $('again').onclick=()=>begin(S.name);
-$('cont').onclick=()=>{S=load();S?play():0};
+$('cont').onclick=()=>{const o=load();if(!o)return;if(!o.name){const v=$('name').value.trim();if(!v)return $('go').click();o.name=v}S=o;play()};
 $('name').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 const old=load();if(old&&old.b){$('cont').hidden=false;$('name').value=old.name||''}
 // ---- חיבור למסך הראשי (רק כשהמשחק נפתח מתוכו)

@@ -40,6 +40,7 @@ h1{margin:0;font-size:33px;line-height:1;white-space:nowrap;color:var(--gold);te
 .foot{font-size:14px;text-align:center}
 .ov{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:var(--deep)}
 .ov.on{display:flex}.ov>*{max-width:380px}.ov h2{margin:0;font-size:32px;color:var(--gold);line-height:1.15}
+#hello h2{font-size:52px}#hello small{display:block;font-size:17px;color:#fff;margin-top:8px}#hello div{font-size:20px;font-weight:600}#hn{width:min(100%,320px);font:inherit;font-size:22px;padding:12px;border-radius:14px;border:3px solid var(--gold);background:#fff;color:var(--ink);text-align:center}
 #num{font-size:84px;font-weight:700;line-height:.9}
 #stack{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}#stack div{display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:600;font-size:17px}#stack b{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:var(--ink);background:#fffaf0;border:8px dashed var(--red);outline:3px solid #fff;box-shadow:0 5px 0 #0006}
 #hold{position:relative;overflow:hidden;touch-action:none}#hold u{position:absolute;inset:0;background:#4fd08a;transform:scaleX(0);transform-origin:100% 0}#hold span{position:relative}
@@ -51,7 +52,7 @@ h1{margin:0;font-size:33px;line-height:1;white-space:nowrap;color:var(--gold);te
 </head>
 <body>
 <div id="app">
-  <div class="top"><h1>משחקי הנוה<small>בחסות האולטרס של VDR</small></h1><input id="name" maxlength="16" placeholder="איך קוראים לך?" aria-label="איך קוראים לך?"></div>
+  <div class="top"><h1>משחקי הנוה<small>מועדון האולטרס של DVYF</small></h1><input id="name" maxlength="16" placeholder="איך קוראים לך?" aria-label="איך קוראים לך?"></div>
   <div class="bank">
     <div class="chip"><svg viewBox="0 0 136 136" id="csvg"></svg><div><b id="pts"></b><span>נקודות</span></div></div>
     <div class="worth"><span id="worth"></span><small id="more"></small></div>
@@ -60,6 +61,13 @@ h1{margin:0;font-size:33px;line-height:1;white-space:nowrap;color:var(--gold);te
   <button class="btn" id="conv">להמיר לצ'יפים</button>
   <div class="foot" id="foot"></div>
 </div>
+
+<section class="ov" id="hello">
+  <h2 class="big">משחקי הנוה<small>מועדון האולטרס של DVYF</small></h2>
+  <div>לפני שמתחילים, איך קוראים לך?</div>
+  <input id="hn" maxlength="16" placeholder="השם שלך" aria-label="השם שלך" autocomplete="off">
+  <button class="btn" id="hg">יאללה, משחקים</button>
+</section>
 
 <section class="ov" id="deal">
   <h2 id="dh"></h2><div id="num"></div><div id="dt"></div><div id="stack"></div>
@@ -92,7 +100,12 @@ function draw(){
  $('more').textContent=total()-S.used>=600?'':`כל ${RATE} נקודות שוות 1 בצ'יפים.`+(S.used?` כבר המרת ${S.used}.`:'');
  GAMES.forEach((g,i)=>{const p=Math.min(g.max,S.best[g.id]||0),c=$('cards').children[i];c.querySelector('u').style.width=p/g.max*100+'%';c.querySelector('em').textContent=p>=g.max?'מקסימום!':`${p} מתוך ${g.max}`;c.classList.toggle('full',p>=g.max)});
  $('conv').disabled=!chips();$('foot').textContent='אפשר לשחק שוב ושוב. בכל משחק נחשבת התוצאה הכי טובה.'}
-$('name').value=S.name;$('name').oninput=()=>{S.name=$('name').value.trim();save()};
+// ---- בלי שם לא ממשיכים
+const setName=v=>{v=v.trim();if(!v)return false;S.name=v;$('name').value=v;save();return true};
+$('name').value=S.name;$('name').onchange=()=>{if(!setName($('name').value)){$('name').value=S.name;toast('חייבים שם כדי לשחק')}};
+$('hello').classList.toggle('on',!S.name.trim());
+$('hg').onclick=()=>{if(setName($('hn').value))$('hello').classList.remove('on');else{$('hn').value='';$('hn').placeholder='קודם כותבים שם :)';$('hn').focus()}};
+$('hn').onkeydown=e=>{if(e.key==='Enter')$('hg').click()};
 
 // ---- פתיחת משחק בתוך המסך
 let fr=null;const close=()=>{fr?.remove();fr=null;$('frame').classList.remove('on');draw()};
