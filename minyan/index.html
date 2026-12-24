@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>MinyanGo!</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Fredoka;font-weight:400 700;src:url(fonts/f1.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Fredoka;font-weight:400 700;src:url(fonts/f3.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2026}
+:root{color-scheme:light;--sea:#0d8f9a;--deep:#07515a;--pink:#e81f76;--sun:#ffc51f;--ink:#3a1410}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:#fff;font:17px/1.35 Fredoka,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+button,input{font:inherit}button{border:0;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.conf{background:radial-gradient(circle at 12px 18px,#ffc51f55 4px,transparent 5px) 0 0/90px 80px,radial-gradient(circle at 60px 50px,#ff5a9e66 4px,transparent 5px) 0 0/110px 95px,radial-gradient(circle at 30px 70px,#ffffff33 3px,transparent 4px) 0 0/75px 105px,var(--sea)}
+#app{max-width:520px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:10px 12px 16px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px}
+header{width:100%;display:flex;align-items:center;gap:8px}header img{height:50px}header b{flex:1;text-align:center;font-size:20px}
+.ico{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:24px;flex:none}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(100%,calc((100dvh - 285px)*.86),440px)}
+.p{position:relative;background:#fff;border-radius:9px;padding:5px 5px 0;box-shadow:0 4px 0 #0003;aspect-ratio:.86;display:flex;flex-direction:column;color:var(--ink)}
+.p:nth-child(odd){transform:rotate(-1.2deg)}.p:nth-child(even){transform:rotate(1.3deg)}
+.p span{flex:1;border-radius:6px;background:var(--c) center/cover;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:600;line-height:1.15;color:#fff;padding:4px;margin-bottom:17px}
+.p[data-l] span{color:var(--ink)}
+.p u{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:12px;line-height:17px;font-weight:600;text-decoration:none;white-space:nowrap;overflow:hidden}
+.p.ok u{color:#0b7a3c}
+#gold{width:min(100%,440px);min-height:84px;border-radius:14px;background:linear-gradient(135deg,#ffe69a,#e5a91c 45%,#ffe28a 70%,#c98e12);color:var(--ink);display:flex;align-items:center;gap:12px;padding:8px 14px;text-align:right;font-weight:600;box-shadow:0 4px 0 #8a5f08}
+#gold i{width:66px;height:66px;border-radius:10px;border:3px solid #fff;background:#fff6 center/cover;flex:none}#gold b{display:block;font-size:20px;line-height:1.15}
+.btn{min-height:54px;width:min(100%,340px);border-radius:16px;background:var(--pink);color:#fff;font-weight:700;font-size:20px;box-shadow:0 4px 0 #930c47;padding:4px 16px;flex:none}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #930c47}.btn:disabled{background:#5b8f95;box-shadow:none;color:#dff}
+.btn.y{background:var(--sun);color:var(--ink);box-shadow:0 4px 0 #a97c00}.btn.t{background:none;box-shadow:none;text-decoration:underline;min-height:44px;font-size:17px}
+.exit{display:none}.hub .exit{display:block}.hub .ico.exit{display:grid}
+.ov{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;gap:11px;padding:16px;text-align:center;overflow-y:auto}.ov.on{display:flex}.ov::before,.ov::after{content:"";margin:auto}
+.ov h2{margin:0;font-size:29px;line-height:1.15;max-width:360px}.logo{width:min(80vw,310px,42vh);flex:none}
+.how{margin:0;padding:12px 32px 12px 14px;text-align:right;background:var(--deep);border-radius:16px;max-width:380px}.how li+li{margin-top:6px}
+input[type=text]{width:min(100%,340px);font-size:20px;padding:11px;border-radius:14px;border:3px solid var(--sun);text-align:center;background:#fff;color:var(--ink)}
+#big{max-width:100%;max-height:52vh;border:8px solid #fff;border-bottom-width:26px;border-radius:8px;display:none;box-shadow:0 8px 20px #0006}
+#dg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(100%,400px)}#dg button{position:relative;aspect-ratio:1;border-radius:9px;background:#fff center/cover;border:4px solid #35c46a;overflow:hidden}
+#dg button.no{border-color:#e02020;filter:grayscale(1) brightness(.6)}#dg em{position:absolute;inset:auto 0 0;background:#000a;font:600 12px/1.15 Fredoka,Arial;padding:3px;color:#fff}
+.hold{position:relative;overflow:hidden;touch-action:none}.hold u{position:absolute;inset:0;background:#1e8e4a;transform:scaleX(0);transform-origin:100% 0}.hold span{position:relative}.hold.go u{transition:transform 1.8s linear;transform:none}
+#col{width:min(100%,330px,48vh);border-radius:10px;box-shadow:0 8px 20px #0006}
+#toast{position:fixed;left:50%;top:68px;transform:translate(-50%,-190px);z-index:20;background:var(--ink);color:#fff;border-radius:14px;padding:11px 16px;font-weight:600;transition:transform .3s;width:max-content;max-width:88vw;text-align:center}#toast.on{transform:translate(-50%,0)}
+@media(max-height:690px){.how{font-size:15px;padding-block:8px}.ov{gap:8px;padding:10px}#gold{min-height:66px;padding:5px 12px}#gold i{width:52px;height:52px}#grid{width:min(100%,calc((100dvh - 262px)*.86))}.p span{font-size:12.5px}}
+</style>
+</head>
+<body class="conf">
+<div id="app">
+  <header><img src="img/logo.webp" alt="MinyanGo!"><b id="cnt"></b><button class="ico" id="hb" aria-label="עזרה">?</button><button class="ico exit" aria-label="יציאה למסך הראשי"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></button></header>
+  <div id="grid"></div>
+  <button id="gold"><i id="gi"></i><span><b>העשירי למניין: נוה!</b><span id="gt"></span></span></button>
+  <button class="btn" id="show">להראות לדילר</button>
+</div>
+
+<section class="ov conf" id="start">
+  <img class="logo" src="img/logo.webp" alt="MinyanGo!">
+  <ol class="how"><li>בלוח יש 9 משימות. בכל אחת מצטלמים עם מישהו אחר במסיבה.</li><li>העשירי שמשלים את המניין הוא נוה. בלי סלפי איתו אין מניין!</li><li>מראים את התמונות לדילר, הוא מאשר, והנקודות שלכם.</li></ol>
+  <input type="text" id="name" maxlength="16" placeholder="איך קוראים לך?" aria-label="איך קוראים לך?">
+  <button class="btn" id="go">יאללה, מצטלמים</button>
+  <div style="font-size:14px;max-width:340px" id="priv"></div>
+  <button class="btn t exit">יציאה למסך הראשי</button>
+</section>
+
+<section class="ov conf" id="task">
+  <h2 id="tt"></h2><img id="big" alt=""><button class="btn" id="shoot"></button>
+  <button class="btn y" id="swap"></button><button class="btn t" id="tx">חזרה ללוח</button>
+</section>
+
+<section class="ov conf" id="deal">
+  <h2 id="dh"></h2><div id="dt">דילר: תמונה שלא מתאימה למשימה? נוגעים בה כדי לפסול.</div><div id="dg"></div>
+  <button class="btn y hold" id="hold"><u></u><span id="hs"></span></button><button class="btn t" id="dx">ביטול</button>
+</section>
+
+<section class="ov conf" id="end">
+  <h2>יש מניין!</h2><img id="col" alt="קולאז' התמונות שלך"><div style="font-size:15px">לחיצה ארוכה על התמונה שומרת אותה בטלפון</div>
+  <button class="btn y" id="share" hidden>לשתף את הקולאז'</button><button class="btn" id="ex">חזרה ללוח</button><button class="btn t exit">יציאה למסך הראשי</button>
+</section>
+
+<section class="ov conf" id="help">
+  <h2>איך משחקים?</h2>
+  <ol class="how"><li>נוגעים במשימה, מצלמים, והתמונה נכנסת ללוח.</li><li>בכל משימה אדם אחר. ככה מכירים את כולם.</li><li>משימה לא מתאימה? אפשר להחליף שלוש פעמים.</li><li>הדילר מאשר תמונות: 18 נקודות לכל משימה, ו-38 לסלפי עם נוה. ביחד 200.</li><li>אפשר לחזור לדילר כמה פעמים, עם תמונות חדשות.</li></ol>
+  <button class="btn" id="hc">חזרה ללוח</button><button class="btn y" id="rs">התחלה מחדש</button>
+</section>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<div id="toast"></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+// ---- הגדרות. הכתובת של הסקריפט ב-Google Drive; כשהיא ריקה התמונות נשארות בטלפון
+const UPLOAD='';
+const TASKS=['עם מישהו שהיה ביפן','עם מישהו מעל גיל 70 (תשאלו יפה)','עם מישהו מתחת לגיל 5','שלושה דורות בתמונה אחת','עם בירה, ושתסתכל למצלמה!','עם מישהו שמכיר את נוה מהיום שנולד','עם מישהו שנולד באותו חודש כמוך','עם מישהו שעושה פרצוף של "אכלתי פטרייה"','עם מישהו שלא אוהב סושי','עם מישהו שהשם שלו מתחיל באות שלך','קפיצה באוויר, לפחות שניים','עם מישהו בחולצה באותו צבע','פוזת נוקמים עם עוד שניים','עם אח של נוה','עם מישהו שפגשת היום לראשונה','עם בן, אבא של נוה','עם סבא או סבתא של נוה','עם מישהו באמצע ביס','עם מישהו שזוכר את פרשת הבר מצווה שלו','לחיצת יד אחרי משחק כדורגל שולחן','עם הדילר של הבלאק ג\'ק','להצחיק מישהו מול המצלמה','להחליף משקפיים או כובע עם מישהו','עם מישהו שיודע לשרוק בשתי אצבעות'];
+const COL=['#0fa3b0','#e81f76','#ffc51f','#ff8a1f','#1f9d7a','#7a48c9','#ffc51f','#0fa3b0','#e81f76'],PTS=18,NPTS=38;
+const shuf=a=>{for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fresh=()=>({name:'',on:false,tasks:shuf([...TASKS.keys()]).slice(0,9),swaps:3,ph:{}});
+let S=fresh(),cur=0,rej=new Set;const URLS={};
+const save=()=>{try{localStorage.setItem('minyango',JSON.stringify(S))}catch(e){}};
+try{const o=JSON.parse(localStorage.getItem('minyango')||'null');if(o&&o.tasks)S=o}catch(e){}
+// ---- תמונות נשמרות ב-IndexedDB, ובלעדיו רק בזיכרון
+const mem={};let db=null;
+const open=()=>new Promise(r=>{try{const q=indexedDB.open('minyango',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const put=(k,v)=>new Promise(r=>{mem[k]=v;if(!db)return r();try{const t=db.transaction('p','readwrite');t.objectStore('p').put(v,k);t.oncomplete=r;t.onerror=t.onabort=r}catch(e){r()}});
+const get=k=>new Promise(r=>{if(mem[k])return r(mem[k]);if(!db)return r(null);try{const q=db.transaction('p').objectStore('p').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}});
+let tm;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tm);tm=setTimeout(()=>$('toast').classList.remove('on'),3000)};
+const show=id=>document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));
+const label=i=>i===9?'סלפי עם נוה':TASKS[S.tasks[i]],n=()=>Object.keys(S.ph).length;
+const points=()=>Object.entries(S.ph).reduce((a,[i,p])=>a+(p.ok?(+i===9?NPTS:PTS):0),0),wait=()=>Object.keys(S.ph).filter(i=>!S.ph[i].ok);
+
+function draw(){
+ $('cnt').textContent=`${n()} מתוך 10 במניין`;
+ $('grid').replaceChildren(...S.tasks.map((t,i)=>{const b=document.createElement('button'),p=S.ph[i];b.className='p'+(p?.ok?' ok':'');b.style.setProperty('--c',COL[i]);if(COL[i]==='#ffc51f')b.dataset.l=1;b.innerHTML='<span></span><u></u>';
+  if(p){b.firstChild.style.backgroundImage=`url(${URLS[p.id]})`;b.lastChild.textContent=p.ok?'אושר!':'מחכה לדילר';b.setAttribute('aria-label',label(i))}else{b.firstChild.textContent=label(i);b.lastChild.textContent='לצלם'}b.onclick=()=>task(i);return b}));
+ const g=S.ph[9];$('gi').style.backgroundImage=g?`url(${URLS[g.id]})`:'url(img/nave.webp)';$('gi').style.backgroundSize=g?'cover':'contain';$('gi').style.backgroundRepeat='no-repeat';
+ $('gt').textContent=g?(g.ok?'אושר! הסלפי עם נוה בפנים':'הסלפי מחכה לדילר'):'סלפי עם חתן הבר מצווה משלים את המניין';
+ const w=wait().length;$('show').disabled=!w&&n()<10;$('show').textContent=n()===10&&!w?'הקולאז\' שלי':w?`להראות לדילר (${w===1?'תמונה אחת':w+' תמונות'})`:'להראות לדילר';
+ tell('score',{game:'minyan',pts:points()})}
+function task(i){cur=i;const p=S.ph[i];$('tt').textContent=label(i);$('big').style.display=p?'block':'none';if(p)$('big').src=URLS[p.id];
+ $('shoot').style.display=p?.ok?'none':'';$('shoot').textContent=p?'לצלם מחדש':'לפתוח מצלמה';const sw=!p&&i<9&&S.swaps>0;$('swap').style.display=sw?'':'none';$('swap').textContent=`משימה אחרת (נשארו ${S.swaps})`;show('task')}
+$('gold').onclick=()=>task(9);$('tx').onclick=()=>show('');
+$('swap').onclick=()=>{const l=[...TASKS.keys()].filter(t=>!S.tasks.includes(t));S.tasks[cur]=shuf(l)[0];S.swaps--;save();draw();task(cur)};
+$('shoot').onclick=()=>{$('cam').value='';$('cam').setAttribute('capture',cur===9?'user':'environment');$('cam').click()};
+const load=u=>new Promise((r,j)=>{const m=new Image;m.onload=()=>r(m);m.onerror=j;m.src=u});
+$('cam').onchange=async()=>{const f=$('cam').files[0];if(!f)return;const i=cur,u=URL.createObjectURL(f);$('shoot').textContent='שומר...';
+ try{const m=await load(u),k=Math.min(1,1800/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(m.naturalWidth*k);c.height=Math.round(m.naturalHeight*k);c.getContext('2d').drawImage(m,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.84)),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);await put(id,b);URLS[id]=URL.createObjectURL(b);S.ph[i]={id,ok:0,up:0,t:label(i)};save();draw();show('');
+  toast(n()===10?'יש מניין! עכשיו לדילר':i===9?'נוה בפנים!':'תמונה יפה! הלאה');send()}
+ catch(e){toast('התמונה לא נטענה. נסו לצלם שוב');task(i)}finally{URL.revokeObjectURL(u)}};
+
+// ---- העלאה ל-Drive, עם ניסיונות חוזרים
+let sending=false;
+async function send(){if(!UPLOAD||sending)return;sending=true;
+ for(const i in S.ph){const p=S.ph[i];if(p.up)continue;const b=await get(p.id);if(!b)continue;
+  try{const d=await new Promise(r=>{const q=new FileReader;q.onload=()=>r(q.result.split(',')[1]);q.readAsDataURL(b)});
+   const a=await fetch(UPLOAD,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:p.id,name:S.name,task:p.t,data:d})});const j=await a.json();if(j.ok){p.up=1;save()}}catch(e){break}}
+ sending=false}
+setInterval(send,30000);addEventListener('online',send);
+
+// ---- הדילר
+$('show').onclick=()=>{const w=wait();if(!w.length)return collage();rej=new Set;$('dh').textContent=`התמונות של ${S.name}`;
+ $('dg').replaceChildren(...w.map(i=>{const b=document.createElement('button'),e=document.createElement('em');b.style.backgroundImage=`url(${URLS[S.ph[i].id]})`;e.textContent=S.ph[i].t;b.append(e);b.onclick=()=>{rej.has(i)?rej.delete(i):rej.add(i);b.classList.toggle('no',rej.has(i));hs()};return b}));hs();show('deal')};
+const gain=()=>wait().filter(i=>!rej.has(i)).reduce((a,i)=>a+(+i===9?NPTS:PTS),0),hs=()=>$('hs').textContent=`הדילר לוחץ ומחזיק: ${gain()} נקודות`;
+$('dx').onclick=()=>show('');
+let ht;const h=$('hold'),stop=()=>{clearTimeout(ht);h.classList.remove('go')};
+h.onpointerdown=()=>{h.classList.add('go');ht=setTimeout(()=>{stop();const g=gain();for(const i of wait())if(rej.has(i))delete S.ph[i];else S.ph[i].ok=1;save();draw();navigator.vibrate?.(80);n()===10?collage():(show(''),toast(`${g} נקודות אושרו!`))},1800)};
+h.onpointerup=h.onpointerleave=h.onpointercancel=stop;h.oncontextmenu=e=>e.preventDefault();
+
+// ---- קולאז'
+let cblob=null;
+async function collage(){show('end');const c=document.createElement('canvas');c.width=1080;c.height=1500;const x=c.getContext('2d');x.fillStyle='#0d8f9a';x.fillRect(0,0,1080,1500);
+ for(let i=0;i<90;i++){x.fillStyle=['#ffc51f','#ff5a9e','#ffffff','#07515a'][i%4]+'aa';x.beginPath();x.arc((i*397)%1080,(i*263)%1500,5+i%5,0,7);x.fill()}
+ const cell=async(i,X,Y,w,hh,a,bg='#fff')=>{const m=await load(URLS[S.ph[i].id]).catch(()=>null);x.save();x.translate(X+w/2,Y+hh/2);x.rotate(a);x.fillStyle=bg;x.shadowColor='#0006';x.shadowBlur=14;x.fillRect(-w/2,-hh/2,w,hh);x.shadowBlur=0;const W=w-24,H=hh-52;if(m){const k=Math.max(W/m.naturalWidth,H/m.naturalHeight),q=W/k,z=H/k;x.drawImage(m,(m.naturalWidth-q)/2,(m.naturalHeight-z)/2,q,z,-W/2,-hh/2+12,W,H)}x.restore()};
+ const P=[[30,30],[380,30],[730,30],[30,390],[730,390],[30,750],[730,750],[30,1110],[730,1110]];for(let i=0;i<9;i++)await cell(i,...P[i],320,330,(i%2?1:-1)*.025);
+ await cell(9,372,384,336,700,0,'#ffc93a');const l=await load('img/logo.webp').catch(()=>null);if(l)x.drawImage(l,380,1100,320,320*l.naturalHeight/l.naturalWidth);
+ x.fillStyle='#fff';x.direction='rtl';x.textAlign='center';x.font='700 34px Fredoka,Arial';x.fillText(`המניין של ${S.name}`,540,1482);
+ cblob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));$('col').src=URL.createObjectURL(cblob);
+ try{$('share').hidden=!navigator.canShare?.({files:[new File([cblob],'minyango.jpg',{type:'image/jpeg'})]})}catch(e){}}
+$('share').onclick=()=>navigator.share({files:[new File([cblob],'minyango.jpg',{type:'image/jpeg'})]}).catch(()=>{});
+$('ex').onclick=()=>show('');
+
+$('go').onclick=()=>{const v=$('name').value.trim();if(!v){$('name').focus();$('name').placeholder='קודם כותבים שם :)';return}S.name=v;S.on=true;save();draw();show('')};
+let arm=false;$('hb').onclick=()=>{arm=false;$('rs').textContent='התחלה מחדש';show('help')};$('hc').onclick=()=>show('');
+$('rs').onclick=()=>{if(!arm){arm=true;$('rs').textContent='בטוח? התמונות יימחקו מהלוח';return}const v=S.name;S=fresh();save();$('name').value=v;draw();show('start')};
+$('priv').textContent=UPLOAD?'התמונות נשלחות לאלבום הבר מצווה של המשפחה.':'גרסת ניסיון: התמונות נשארות רק בטלפון שלך.';
+// ---- חיבור למסך הראשי (רק כשהמשחק נפתח מתוכו)
+function tell(t,o){if(parent!==window)parent.postMessage({nave:t,...o},'*')}
+addEventListener('message',e=>{if(e.source!==parent||e.data?.nave!=='welcome')return;document.body.classList.add('hub');if(!$('name').value)$('name').value=e.data.name||''});
+document.querySelectorAll('.exit').forEach(b=>b.onclick=()=>tell('exit'));tell('hello');
+(async()=>{db=await open();for(const i in S.ph){const b=await get(S.ph[i].id);if(b)URLS[S.ph[i].id]=URL.createObjectURL(b);else if(S.ph[i].ok)URLS[S.ph[i].id]='img/logo.webp';else delete S.ph[i]}draw();show(S.on?'':'start');send()})();
+}
+</script>
+</body>
+</html>

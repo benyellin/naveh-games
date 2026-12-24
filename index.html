@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>משחקי הנוה</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Fredoka;font-weight:400 700;src:url(fonts/f1.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Fredoka;font-weight:400 700;src:url(fonts/f3.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2026}
+:root{color-scheme:light;--felt:#0f6a47;--deep:#0a4630;--card:#fffaf0;--gold:#f0bd4a;--ink:#2b1a10;--red:#cf2e2e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:#fff;font:17px/1.35 Fredoka,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+button,input{font:inherit}button{border:0;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#app{max-width:520px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:12px 14px 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:11px;background:radial-gradient(ellipse at 50% 24%,#1b8a5e,var(--felt) 45%,var(--deep) 100%)}
+.top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1 small{display:block;font-size:14px;font-weight:600;color:#fff;text-shadow:none;margin-top:5px}
+h1{margin:0;font-size:33px;line-height:1;white-space:nowrap;color:var(--gold);text-shadow:0 3px 0 #0008}
+#name{width:138px;height:44px;border-radius:12px;border:2px solid var(--gold);background:#0004;color:#fff;text-align:center;font-weight:600}
+#name::placeholder{color:#fffc}
+.bank{display:flex;align-items:center;gap:16px;width:100%;justify-content:center}
+.chip{position:relative;width:136px;height:136px;flex:none;filter:drop-shadow(0 7px 7px #0007)}
+.chip svg{width:100%;height:100%;display:block}
+.chip div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);line-height:1}
+.chip b{font-size:40px;font-variant-numeric:tabular-nums}.chip span{font-size:15px;font-weight:600;margin-top:2px}
+.worth{font-size:22px;font-weight:600;line-height:1.25}.worth small{display:block;font-size:15px;font-weight:400;margin-top:5px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.card{position:relative;background:var(--card);color:var(--ink);border-radius:16px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:0 5px 0 #0005;font-weight:600}
+.card:active{transform:translateY(3px);box-shadow:0 2px 0 #0005}
+.card img{height:min(118px,16vh);width:92%;object-fit:contain}
+.card i{position:absolute;top:6px;right:9px;font:700 24px/1 Georgia,serif;color:var(--ink)}.card i:last-of-type{right:auto;left:9px}.card.r i{color:var(--red)}
+.bar{width:100%;height:9px;border-radius:9px;background:#e4d8bd;overflow:hidden}.bar u{display:block;height:100%;background:var(--red);border-radius:9px}
+.card.full .bar u{background:#1e8e4a}
+.card em{font-style:normal;font-size:15px}
+.btn{min-height:56px;width:100%;border-radius:16px;background:var(--gold);color:var(--ink);font-weight:700;font-size:21px;box-shadow:0 4px 0 #a87511;padding:4px 16px;flex:none}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a87511}.btn:disabled{background:#8aa595;box-shadow:none;color:#1c3a2c}
+.btn.alt{background:none;box-shadow:none;color:#fff;text-decoration:underline;font-size:17px;min-height:44px}
+.foot{font-size:14px;text-align:center}
+.ov{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:var(--deep)}
+.ov.on{display:flex}.ov>*{max-width:380px}.ov h2{margin:0;font-size:32px;color:var(--gold);line-height:1.15}
+#num{font-size:84px;font-weight:700;line-height:.9}
+#stack{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}#stack div{display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:600;font-size:17px}#stack b{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:var(--ink);background:#fffaf0;border:8px dashed var(--red);outline:3px solid #fff;box-shadow:0 5px 0 #0006}
+#hold{position:relative;overflow:hidden;touch-action:none}#hold u{position:absolute;inset:0;background:#4fd08a;transform:scaleX(0);transform-origin:100% 0}#hold span{position:relative}
+#hold.go u{transition:transform 1.8s linear;transform:none}
+#frame{position:fixed;inset:0;z-index:9;display:none;background:#000}#frame.on{display:block}#frame iframe{border:0;width:100%;height:100%;display:block}
+#toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,120px);z-index:20;background:var(--ink);color:#fff;border:2px solid var(--gold);border-radius:14px;padding:11px 16px;font-weight:600;transition:transform .3s;width:max-content;max-width:88vw;text-align:center}#toast.on{transform:translate(-50%,0)}
+@media(max-height:690px){.chip{width:108px;height:108px}.chip b{font-size:32px}#app{gap:8px;padding-top:8px}h1{font-size:30px}.worth{font-size:19px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top"><h1>משחקי הנוה<small>בחסות האולטרס של VDR</small></h1><input id="name" maxlength="16" placeholder="איך קוראים לך?" aria-label="איך קוראים לך?"></div>
+  <div class="bank">
+    <div class="chip"><svg viewBox="0 0 136 136" id="csvg"></svg><div><b id="pts"></b><span>נקודות</span></div></div>
+    <div class="worth"><span id="worth"></span><small id="more"></small></div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <button class="btn" id="conv">להמיר לצ'יפים</button>
+  <div class="foot" id="foot"></div>
+</div>
+
+<section class="ov" id="deal">
+  <h2 id="dh"></h2><div id="num"></div><div id="dt"></div><div id="stack"></div>
+  <button class="btn" id="hold"><u></u><span>הדילר לוחץ ומחזיק: נתתי</span></button>
+  <button class="btn alt" id="dx">ביטול</button>
+</section>
+<div id="frame"></div>
+<div id="toast"></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+// ---- הגדרות: שער ההמרה והמקסימום לכל משחק
+const BIRAMON_LIVE=false, RATE=10, COINS=[50,25,10,5,1]; // כמה נקודות שוות 1 בצ'יפים, וערכי הצ'יפים שיש
+const GAMES=[
+ {id:'biramon',name:'Biramon!',max:200,s:'♠',url:BIRAMON_LIVE?'../biramon/':null,no:'Biramon ייפתח מכאן בקרוב'},
+ {id:'minyan',name:'MinyanGo!',max:200,s:'♥',url:'minyan/index.html'},
+ {id:'puzzle',name:'Puzzle Mitzvaverse',max:100,s:'♦',url:'puzzle/index.html'},
+ {id:'sushi',name:'Sushi Bar Mitzvah',max:100,s:'♣',url:'sushi/index.html'}];
+const KEY='kazinave';try{localStorage.removeItem('kazinave-demo')}catch(e){}
+let S={name:'',best:{},used:0};
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const total=()=>GAMES.reduce((a,g)=>a+Math.min(g.max,S.best[g.id]||0),0),avail=()=>Math.max(0,total()-S.used),chips=()=>Math.floor(avail()/RATE);
+const split=v=>COINS.map(c=>{const k=Math.floor(v/c);v-=k*c;return[c,k]}).filter(x=>x[1]);
+let tt;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),3200)};
+$('csvg').innerHTML='<circle cx="68" cy="68" r="66" fill="#d79a22"/>'+[...Array(8)].map((_,i)=>`<path d="M58 3h20l-3 17H61z" fill="#fffaf0" transform="rotate(${i*45} 68 68)"/>`).join('')+'<circle cx="68" cy="68" r="48" fill="#f7cf66" stroke="#a87511" stroke-width="2.5"/><circle cx="68" cy="68" r="43" fill="none" stroke="#a87511" stroke-width="1.5" stroke-dasharray="3 4"/>';
+$('cards').innerHTML=GAMES.map(g=>`<button class="card ${'♥♦'.includes(g.s)?'r':''}" data-id="${g.id}"><i>${g.s}\uFE0E</i><i>${g.s}\uFE0E</i><img src="img/${g.id}.webp" alt="${g.name}"><div class="bar"><u></u></div><em></em></button>`).join('');
+function draw(){
+ $('pts').textContent=avail();$('worth').textContent=chips()?`שווה ${chips()} בצ'יפים`:'עוד רגע יש צ\'יפ';
+ $('more').textContent=total()-S.used>=600?'':`כל ${RATE} נקודות שוות 1 בצ'יפים.`+(S.used?` כבר המרת ${S.used}.`:'');
+ GAMES.forEach((g,i)=>{const p=Math.min(g.max,S.best[g.id]||0),c=$('cards').children[i];c.querySelector('u').style.width=p/g.max*100+'%';c.querySelector('em').textContent=p>=g.max?'מקסימום!':`${p} מתוך ${g.max}`;c.classList.toggle('full',p>=g.max)});
+ $('conv').disabled=!chips();$('foot').textContent='אפשר לשחק שוב ושוב. בכל משחק נחשבת התוצאה הכי טובה.'}
+$('name').value=S.name;$('name').oninput=()=>{S.name=$('name').value.trim();save()};
+
+// ---- פתיחת משחק בתוך המסך
+let fr=null;const close=()=>{fr?.remove();fr=null;$('frame').classList.remove('on');draw()};
+$('cards').onclick=e=>{const b=e.target.closest('.card');if(!b)return;const g=GAMES.find(g=>g.id===b.dataset.id);if(!g.url)return toast(g.no);
+ fr=document.createElement('iframe');fr.allow='geolocation; autoplay';fr.title=g.name;fr.src=g.url;$('frame').append(fr);$('frame').classList.add('on')};
+addEventListener('message',e=>{if(!fr||e.source!==fr.contentWindow)return;const d=e.data||{},g=GAMES.find(g=>g.id===d.game);
+ if(d.nave==='hello')fr.contentWindow.postMessage({nave:'welcome',name:S.name},'*');
+ if(d.nave==='exit')close();
+ if(d.nave==='score'&&g&&Number.isFinite(d.pts)&&d.pts>(S.best[g.id]||0)){S.best[g.id]=Math.min(g.max,Math.round(d.pts));save();draw()}});
+
+// ---- המרה מול הדילר
+let n=0,ht;
+$('conv').onclick=()=>{n=chips();if(!n)return;$('dh').textContent=`לדילר: לתת ל${S.name||'שחקן'}`;$('num').textContent=n;$('dt').textContent=`שווי הצ'יפים, תמורת ${n*RATE} נקודות. אחרי האישור אי אפשר להמיר אותן שוב.`;
+ $('stack').innerHTML=split(n).map(([c,k])=>`<div><b>${c}</b><span>${k===1?'צ\'יפ אחד':k+' צ\'יפים'}</span></div>`).join('');$('deal').classList.add('on')};
+$('dx').onclick=()=>$('deal').classList.remove('on');
+const h=$('hold'),stop=()=>{clearTimeout(ht);h.classList.remove('go')};
+h.onpointerdown=()=>{h.classList.add('go');ht=setTimeout(()=>{stop();S.used+=n*RATE;save();draw();$('deal').classList.remove('on');navigator.vibrate?.(80);toast(`קיבלת ${n} בצ'יפים. בהצלחה בשולחן!`)},1800)};
+h.onpointerup=h.onpointerleave=h.onpointercancel=stop;h.oncontextmenu=e=>e.preventDefault();
+draw();
+}
+</script>
+</body>
+</html>
