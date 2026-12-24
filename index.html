@@ -43,8 +43,8 @@ h1{margin:0;font-size:33px;line-height:1;white-space:nowrap;color:var(--gold);te
 #hello h2{font-size:52px}#hello small{display:block;font-size:17px;color:#fff;margin-top:8px}#hello div{font-size:20px;font-weight:600}#hn{width:min(100%,320px);font:inherit;font-size:22px;padding:12px;border-radius:14px;border:3px solid var(--gold);background:#fff;color:var(--ink);text-align:center}
 #num{font-size:84px;font-weight:700;line-height:.9}
 #stack{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}#stack div{display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:600;font-size:17px}#stack b{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:var(--ink);background:#fffaf0;border:8px dashed var(--red);outline:3px solid #fff;box-shadow:0 5px 0 #0006}
-#hold{position:relative;overflow:hidden;touch-action:none}#hold u{position:absolute;inset:0;background:#4fd08a;transform:scaleX(0);transform-origin:100% 0}#hold span{position:relative}
-#hold.go u{transition:transform 1.8s linear;transform:none}
+.ov{overflow-y:auto;justify-content:flex-start}.ov::before,.ov::after{content:"";margin:auto}
+#code{width:min(100%,320px);height:56px;font:inherit;font-size:24px;border-radius:14px;border:3px solid var(--gold);background:#fff;color:var(--ink);text-align:center;direction:ltr;flex:none}#code:not(:placeholder-shown){-webkit-text-security:disc;letter-spacing:6px}#code.bad{border-color:#ff5a4d;animation:shk .3s}@keyframes shk{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #frame{position:fixed;inset:0;z-index:9;display:none;background:#000}#frame.on{display:block}#frame iframe{border:0;width:100%;height:100%;display:block}
 #toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,120px);z-index:20;background:var(--ink);color:#fff;border:2px solid var(--gold);border-radius:14px;padding:11px 16px;font-weight:600;transition:transform .3s;width:max-content;max-width:88vw;text-align:center}#toast.on{transform:translate(-50%,0)}
 @media(max-height:690px){.chip{width:108px;height:108px}.chip b{font-size:32px}#app{gap:8px;padding-top:8px}h1{font-size:30px}.worth{font-size:19px}}
@@ -71,7 +71,8 @@ h1{margin:0;font-size:33px;line-height:1;white-space:nowrap;color:var(--gold);te
 
 <section class="ov" id="deal">
   <h2 id="dh"></h2><div id="num"></div><div id="dt"></div><div id="stack"></div>
-  <button class="btn" id="hold"><u></u><span>הדילר לוחץ ומחזיק: נתתי</span></button>
+  <input id="code" type="tel" inputmode="numeric" maxlength="6" placeholder="קוד דילר" aria-label="קוד דילר" autocomplete="off">
+  <button class="btn" id="ok">הדילר מאשר: נתתי</button>
   <button class="btn alt" id="dx">ביטול</button>
 </section>
 <div id="frame"></div>
@@ -118,12 +119,19 @@ addEventListener('message',e=>{if(!fr||e.source!==fr.contentWindow)return;const 
 
 // ---- המרה מול הדילר
 let n=0,ht;
-$('conv').onclick=()=>{n=chips();if(!n)return;$('dh').textContent=`לדילר: לתת ל${S.name||'שחקן'}`;$('num').textContent=n;$('dt').textContent=`שווי הצ'יפים, תמורת ${n*RATE} נקודות. אחרי האישור אי אפשר להמיר אותן שוב.`;
+$('conv').onclick=()=>{n=chips();if(!n)return;$('code').value='';$('code').classList.remove('bad');$('dh').textContent=`לדילר: לתת ל${S.name||'שחקן'}`;$('num').textContent=n;$('dt').textContent=`שווי הצ'יפים, תמורת ${n*RATE} נקודות. אחרי האישור אי אפשר להמיר אותן שוב.`;
  $('stack').innerHTML=split(n).map(([c,k])=>`<div><b>${c}</b><span>${k===1?'צ\'יפ אחד':k+' צ\'יפים'}</span></div>`).join('');$('deal').classList.add('on')};
 $('dx').onclick=()=>$('deal').classList.remove('on');
-const h=$('hold'),stop=()=>{clearTimeout(ht);h.classList.remove('go')};
-h.onpointerdown=()=>{h.classList.add('go');ht=setTimeout(()=>{stop();S.used+=n*RATE;save();draw();$('deal').classList.remove('on');navigator.vibrate?.(80);toast(`קיבלת ${n} בצ'יפים. בהצלחה בשולחן!`)},1800)};
-h.onpointerup=h.onpointerleave=h.onpointercancel=stop;h.oncontextmenu=e=>e.preventDefault();
+// קוד הדילר נשמר כאן רק כ-SHA-256. אחרי 3 טעויות מחכים 30 שניות
+const CODE='06331a0150b2220fc1c36f91938f77282f2a21dfba62135c34833438656158cf';let miss=0,lock=0,chk=false;
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+$('code').oninput=()=>{$('code').value=$('code').value.replace(/\D/g,'');$('code').classList.remove('bad')};
+$('code').onkeydown=e=>{if(e.key==='Enter')$('ok').click()};
+$('ok').onclick=async()=>{if(chk||!n)return;const w=Math.ceil((lock-Date.now())/1000);if(w>0)return toast(`יותר מדי טעויות. נסו שוב בעוד ${w} שניות`);
+ const v=$('code').value;if(!v){$('code').focus();return toast('הדילר צריך להקליד קוד')}
+ chk=true;const good=await sha('nave-dealer:'+v)===CODE;chk=false;$('code').value='';if(!$('deal').classList.contains('on'))return;
+ if(!good){if(++miss>=3){miss=0;lock=Date.now()+30000}$('code').classList.remove('bad');$('code').offsetWidth;$('code').classList.add('bad');return toast('קוד שגוי. שום דבר לא הומר')}
+ miss=0;S.used+=n*RATE;save();draw();$('code').blur();$('deal').classList.remove('on');navigator.vibrate?.(80);toast(`קיבלת ${n} בצ'יפים. בהצלחה בשולחן!`);n=0};
 draw();
 }
 </script>
