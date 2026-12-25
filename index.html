@@ -37,6 +37,7 @@ h1{margin:0;font-size:33px;line-height:1;white-space:nowrap;color:var(--gold);te
 .btn{min-height:56px;width:100%;border-radius:16px;background:var(--gold);color:var(--ink);font-weight:700;font-size:21px;box-shadow:0 4px 0 #a87511;padding:4px 16px;flex:none}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a87511}.btn:disabled{background:#8aa595;box-shadow:none;color:#1c3a2c}
 .btn.alt{background:none;box-shadow:none;color:#fff;text-decoration:underline;font-size:17px;min-height:44px}
+.rs{background:none;color:#fffb;font-size:13px;text-decoration:underline;min-height:36px;padding:0 14px;align-self:center;flex:none}
 .foot{font-size:14px;text-align:center}
 .ov{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:var(--deep)}
 .ov.on{display:flex}.ov>*{max-width:380px}.ov h2{margin:0;font-size:32px;color:var(--gold);line-height:1.15}
@@ -44,7 +45,7 @@ h1{margin:0;font-size:33px;line-height:1;white-space:nowrap;color:var(--gold);te
 #num{font-size:84px;font-weight:700;line-height:.9}
 #stack{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}#stack div{display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:600;font-size:17px}#stack b{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:var(--ink);background:#fffaf0;border:8px dashed var(--red);outline:3px solid #fff;box-shadow:0 5px 0 #0006}
 .ov{overflow-y:auto;justify-content:flex-start}.ov::before,.ov::after{content:"";margin:auto}
-#code{width:min(100%,320px);height:56px;font:inherit;font-size:24px;border-radius:14px;border:3px solid var(--gold);background:#fff;color:var(--ink);text-align:center;direction:ltr;flex:none}#code:not(:placeholder-shown){-webkit-text-security:disc;letter-spacing:6px}#code.bad{border-color:#ff5a4d;animation:shk .3s}@keyframes shk{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.code{width:min(100%,320px);height:56px;font:inherit;font-size:24px;border-radius:14px;border:3px solid var(--gold);background:#fff;color:var(--ink);text-align:center;direction:ltr;flex:none}.code:not(:placeholder-shown){-webkit-text-security:disc;letter-spacing:6px}.code.bad{border-color:#ff5a4d;animation:shk .3s}@keyframes shk{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #frame{position:fixed;inset:0;z-index:9;display:none;background:#000}#frame.on{display:block}#frame iframe{border:0;width:100%;height:100%;display:block}
 #toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,120px);z-index:20;background:var(--ink);color:#fff;border:2px solid var(--gold);border-radius:14px;padding:11px 16px;font-weight:600;transition:transform .3s;width:max-content;max-width:88vw;text-align:center}#toast.on{transform:translate(-50%,0)}
 @media(max-height:690px){.chip{width:108px;height:108px}.chip b{font-size:32px}#app{gap:8px;padding-top:8px}h1{font-size:30px}.worth{font-size:19px}}
@@ -60,6 +61,7 @@ h1{margin:0;font-size:33px;line-height:1;white-space:nowrap;color:var(--gold);te
   <div class="cards" id="cards"></div>
   <button class="btn" id="conv">להמיר לצ'יפים</button>
   <div class="foot" id="foot"></div>
+  <button class="rs" id="rs">איפוס שחקן (לדילר)</button>
 </div>
 
 <section class="ov" id="hello">
@@ -71,9 +73,15 @@ h1{margin:0;font-size:33px;line-height:1;white-space:nowrap;color:var(--gold);te
 
 <section class="ov" id="deal">
   <h2 id="dh"></h2><div id="num"></div><div id="dt"></div><div id="stack"></div>
-  <input id="code" type="tel" inputmode="numeric" maxlength="6" placeholder="קוד דילר" aria-label="קוד דילר" autocomplete="off">
+  <input class="code" id="code" type="tel" inputmode="numeric" maxlength="6" placeholder="קוד דילר" aria-label="קוד דילר" autocomplete="off">
   <button class="btn" id="ok">הדילר מאשר: נתתי</button>
   <button class="btn alt" id="dx">ביטול</button>
+</section>
+<section class="ov" id="reset">
+  <h2 id="rh"></h2><div id="rt"></div>
+  <input class="code" id="rc" type="tel" inputmode="numeric" maxlength="6" placeholder="קוד דילר" aria-label="קוד דילר" autocomplete="off">
+  <button class="btn" id="rk">לאפס הכול</button>
+  <button class="btn alt" id="rx">ביטול</button>
 </section>
 <div id="frame"></div>
 <div id="toast"></div>
@@ -125,13 +133,23 @@ $('dx').onclick=()=>$('deal').classList.remove('on');
 // קוד הדילר נשמר כאן רק כ-SHA-256. אחרי 3 טעויות מחכים 30 שניות
 const CODE='06331a0150b2220fc1c36f91938f77282f2a21dfba62135c34833438656158cf';let miss=0,lock=0,chk=false;
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-$('code').oninput=()=>{$('code').value=$('code').value.replace(/\D/g,'');$('code').classList.remove('bad')};
-$('code').onkeydown=e=>{if(e.key==='Enter')$('ok').click()};
-$('ok').onclick=async()=>{if(chk||!n)return;const w=Math.ceil((lock-Date.now())/1000);if(w>0)return toast(`יותר מדי טעויות. נסו שוב בעוד ${w} שניות`);
- const v=$('code').value;if(!v){$('code').focus();return toast('הדילר צריך להקליד קוד')}
- chk=true;const good=await sha('nave-dealer:'+v)===CODE;chk=false;$('code').value='';if(!$('deal').classList.contains('on'))return;
- if(!good){if(++miss>=3){miss=0;lock=Date.now()+30000}$('code').classList.remove('bad');$('code').offsetWidth;$('code').classList.add('bad');return toast('קוד שגוי. שום דבר לא הומר')}
- miss=0;S.used+=n*RATE;save();draw();$('code').blur();$('deal').classList.remove('on');navigator.vibrate?.(80);toast(`קיבלת ${n} בצ'יפים. בהצלחה בשולחן!`);n=0};
+const pass=async(id,ov,msg)=>{const c=$(id),w=Math.ceil((lock-Date.now())/1000);if(chk)return false;if(w>0){toast(`יותר מדי טעויות. נסו שוב בעוד ${w} שניות`);return false}
+ const v=c.value;if(!v){c.focus();toast('הדילר צריך להקליד קוד');return false}
+ chk=true;const good=await sha('nave-dealer:'+v)===CODE;chk=false;c.value='';if(!$(ov).classList.contains('on'))return false;
+ if(!good){if(++miss>=3){miss=0;lock=Date.now()+30000}c.classList.remove('bad');c.offsetWidth;c.classList.add('bad');toast(msg);return false}
+ miss=0;c.blur();return true};
+for(const [c,k] of [['code','ok'],['rc','rk']]){$(c).oninput=()=>{$(c).value=$(c).value.replace(/\D/g,'');$(c).classList.remove('bad')};$(c).onkeydown=e=>{if(e.key==='Enter')$(k).click()}}
+$('ok').onclick=async()=>{if(!n||!await pass('code','deal','קוד שגוי. שום דבר לא הומר'))return;
+ S.used+=n*RATE;save();draw();$('deal').classList.remove('on');navigator.vibrate?.(80);toast(`קיבלת ${n} בצ'יפים. בהצלחה בשולחן!`);n=0};
+// ---- איפוס שחקן: מוחק מהטלפון הזה את השם, הנקודות, ההמרות וההתקדמות בכל המשחקים. מה שכבר ב-Drive נשאר
+const GAMEKEYS=['shivtimon-v1','puzmitz4','sushibm','minyango'];
+$('rs').onclick=()=>{let up=0;try{up=Object.values(JSON.parse(localStorage.getItem('minyango')||'{}').ph||{}).filter(p=>!p.up).length}catch(e){}
+ $('rc').value='';$('rc').classList.remove('bad');$('rh').textContent=`לאפס את ${S.name}?`;
+ $('rt').textContent='השם, הנקודות, ההמרות וההתקדמות בכל המשחקים יימחקו מהטלפון הזה. אי אפשר לבטל.'+(up?` שימו לב: ${up===1?'תמונה אחת מ-MinyanGo! עוד לא עלתה':up+' תמונות מ-MinyanGo! עוד לא עלו'} ל-Drive ${up===1?'ותימחק':'ויימחקו'}.`:'');$('reset').classList.add('on')};
+$('rx').onclick=()=>$('reset').classList.remove('on');
+$('rk').onclick=async()=>{if(!await pass('rc','reset','קוד שגוי. שום דבר לא נמחק'))return;
+ await new Promise(r=>{setTimeout(r,1500);try{const q=indexedDB.deleteDatabase('minyango');q.onsuccess=q.onerror=q.onblocked=r}catch(e){r()}});
+ try{[KEY,...GAMEKEYS].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 draw();
 }
 </script>
